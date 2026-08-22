@@ -1,0 +1,86 @@
+.data-shards-scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  pointer-events: none;
+}
+
+.data-shard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z));
+  padding: 0.75rem 1rem;
+  min-width: 140px;
+  background: rgba(0, 20, 40, 0.75);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 8px;
+  backdrop-filter: blur(12px);
+  animation: shardExplode 0.6s ease var(--delay) both;
+  pointer-events: auto;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.data-shard:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+}
+
+.shard-status-conflict {
+  border-color: rgba(255, 171, 0, 0.4);
+}
+.shard-status-conflict:hover {
+  border-color: var(--color-conflict);
+  box-shadow: 0 0 20px rgba(255, 171, 0, 0.2);
+}
+
+.shard-status-eol {
+  border-color: rgba(255, 61, 87, 0.4);
+}
+.shard-status-eol:hover {
+  border-color: var(--color-eol);
+  box-shadow: 0 0 20px rgba(255, 61, 87, 0.2);
+}
+
+.shard-icon { font-size: 1rem; margin-bottom: 0.2rem; }
+.shard-label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.15rem;
+}
+.shard-value {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.shard-spec { min-width: 120px; opacity: 0.85; }
+
+.shard-conflict-banner {
+  position: absolute;
+  bottom: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 1.5rem;
+  background: rgba(255, 171, 0, 0.15);
+  border: 1px solid var(--color-conflict);
+  border-radius: 6px;
+  color: var(--color-conflict);
+  font-size: 0.75rem;
+  animation: shardExplode 0.6s ease 0.5s both;
+  pointer-events: auto;
+}
+
+@keyframes shardExplode {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z)) scale(1);
+  }
+}
