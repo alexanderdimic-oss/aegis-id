@@ -1,14 +1,16 @@
 .capacitor-visual {
   position: absolute;
-  right: 1.5rem;
-  top: 1rem;
-  transform: none;
+  right: -6px;
+  top: 8px;
+  transform: scale(0.78);
+  transform-origin: top right;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  animation: fadeSlideIn 0.6s ease;
+  gap: 0.45rem;
+  animation: fadeSlideIn 0.6s var(--ease-out, ease);
   z-index: 12;
+  pointer-events: auto;
 }
 
 .cap-3d-scene {

@@ -5,25 +5,26 @@
 .shards-column {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.55rem;
   justify-content: center;
-  align-self: center;
+  align-self: stretch;
   z-index: 2;
   pointer-events: none;
+  max-width: 230px;
 }
 
 .shards-left {
   grid-column: 1;
   grid-row: 1;
   justify-self: end;
-  padding-right: 0.5rem;
+  padding-right: 0.25rem;
 }
 
 .shards-right {
   grid-column: 3;
   grid-row: 1;
   justify-self: start;
-  padding-left: 0.5rem;
+  padding-left: 0.25rem;
 }
 
 .shards-spec-strip {
@@ -31,111 +32,147 @@
   grid-row: 2;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
   justify-content: center;
-  padding: 0.5rem 0 0;
+  padding: 0.15rem 0 0;
   z-index: 2;
   pointer-events: none;
 }
 
 .data-shard {
-  padding: 0.6rem 0.85rem;
-  min-width: 130px;
-  max-width: 200px;
-  background: rgba(0, 20, 40, 0.82);
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  position: relative;
+  padding: 0.55rem 0.75rem 0.55rem 0.85rem;
+  min-width: 150px;
+  max-width: 220px;
+  background: linear-gradient(135deg, rgba(6, 28, 48, 0.88), rgba(3, 12, 24, 0.78));
+  border: 1px solid rgba(0, 229, 255, 0.22);
   border-radius: 8px;
-  backdrop-filter: blur(12px);
-  animation: shardFadeIn 0.5s ease var(--delay) both;
+  backdrop-filter: blur(14px);
+  animation: shardIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both;
   pointer-events: auto;
-  transition: border-color 0.3s, box-shadow 0.3s;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  overflow: hidden;
+}
+
+.data-shard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(0, 229, 255, 0.06) 46%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
 }
 
 .data-shard:hover {
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.18);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0, 12, 28, 0.4), 0 0 18px rgba(0, 229, 255, 0.12);
 }
 
-.shard-status-conflict {
-  border-color: rgba(255, 171, 0, 0.4);
+.data-shard:hover::after {
+  animation: shardSheen 0.7s ease;
 }
+
+.shard-left { animation-name: shardInLeft; }
+.shard-right { animation-name: shardInRight; }
+
+.shard-rail {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, var(--accent-cyan), transparent);
+  opacity: 0.7;
+}
+
+.shard-left .shard-rail { left: 0; }
+.shard-right .shard-rail { right: 0; left: auto; }
+
+.shard-status-conflict { border-color: rgba(255, 171, 0, 0.4); }
+.shard-status-conflict .shard-rail { background: linear-gradient(180deg, transparent, var(--color-conflict), transparent); }
 .shard-status-conflict:hover {
   border-color: var(--color-conflict);
-  box-shadow: 0 0 16px rgba(255, 171, 0, 0.18);
+  box-shadow: 0 10px 28px rgba(40, 20, 0, 0.35), 0 0 18px rgba(255, 171, 0, 0.14);
 }
 
-.shard-status-eol {
-  border-color: rgba(255, 61, 87, 0.4);
-}
+.shard-status-eol { border-color: rgba(255, 61, 87, 0.4); }
+.shard-status-eol .shard-rail { background: linear-gradient(180deg, transparent, var(--color-eol), transparent); }
 .shard-status-eol:hover {
   border-color: var(--color-eol);
-  box-shadow: 0 0 16px rgba(255, 61, 87, 0.18);
+  box-shadow: 0 10px 28px rgba(40, 0, 10, 0.35), 0 0 18px rgba(255, 61, 87, 0.14);
 }
 
-.shard-icon { font-size: 0.9rem; margin-bottom: 0.15rem; }
+.shard-copy { min-width: 0; }
 
 .shard-label {
-  font-size: 0.55rem;
+  font-size: 0.52rem;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   color: var(--text-muted);
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.12rem;
 }
 
 .shard-value {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   color: var(--text-primary);
   word-break: break-word;
   line-height: 1.35;
 }
 
+.shard-hint,
+.shard-unit {
+  margin-top: 0.18rem;
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.shard-unit { margin-top: 0; opacity: 0.75; }
+
 .shard-spec {
-  min-width: 110px;
-  max-width: 180px;
+  min-width: 104px;
+  max-width: 168px;
+  padding: 0.4rem 0.6rem;
   flex: 0 1 auto;
-  opacity: 0.9;
 }
 
 .shard-conflict-banner {
   grid-column: 1 / -1;
   grid-row: 3;
   justify-self: center;
-  padding: 0.45rem 1.25rem;
+  padding: 0.4rem 1.1rem;
   background: rgba(255, 171, 0, 0.12);
   border: 1px solid var(--color-conflict);
   border-radius: 6px;
   color: var(--color-conflict);
-  font-size: 0.7rem;
-  animation: shardFadeIn 0.5s ease 0.4s both;
+  font-size: 0.68rem;
+  animation: shardIn 0.5s ease 0.35s both;
   pointer-events: auto;
-  margin-top: 0.25rem;
 }
 
-@keyframes shardFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+@keyframes shardIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 1100px) {
-  .shards-left,
-  .shards-right {
-    max-width: 150px;
-  }
+@keyframes shardInLeft {
+  from { opacity: 0; transform: translateX(-22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
 
-  .data-shard {
-    min-width: 110px;
-    max-width: 150px;
-    padding: 0.5rem 0.65rem;
-  }
+@keyframes shardInRight {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
 
-  .shard-value {
-    font-size: 0.65rem;
-  }
+@keyframes shardSheen {
+  to { transform: translateX(120%); }
+}
+
+@media (max-width: 1180px) {
+  .shards-column { max-width: 168px; }
+  .data-shard { min-width: 120px; max-width: 168px; padding: 0.45rem 0.55rem; }
+  .shard-value { font-size: 0.64rem; }
 }
