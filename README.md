@@ -32,7 +32,22 @@ As you type, segments are underlined and decoded live:
 | `SN74HC04N` | SN → Texas Instruments · 74HC → High-speed CMOS · 04 → Hex Inverter · N → PDIP |
 | `GRM188R71H104KA93D` | GRM → Murata · 188 → 0603 · 104 → 0.1µF · K → ±10% |
 
-Seeded pattern library: TI SN74*, Murata GRM*, STM32*, Analog Devices AD*, Microchip AT*, Vishay CRCW*.
+Seeded pattern library: TI SN74*, Murata GRM*, STM32*, Analog Devices AD*, Microchip AT*, Vishay CRCW*, Infineon `6ED*` / EiceDRIVER.
+
+### Intelligence pack
+
+Every analyzed MPN is hydrated into a structured dossier (mock, but field-complete):
+
+- Identity, heritage brand, family/series, category
+- Mechanical: package, pin count, mount, dimensions, MSL, ESD
+- Electrical / parametric spec entries with units
+- Lifecycle + PCN history
+- Second-source map with fit class (drop-in / functional / pin-compatible)
+- Authorized distributor crawl (stock, pack, MOQ, PCN)
+- Inventory context (qty, projects, ABC class)
+- Supply-risk score
+- Datasheet + CAD asset flags
+- **Export JSON** from the dossier or command `export`
 
 ## Sample Part IDs to Try
 
@@ -48,11 +63,12 @@ Seeded pattern library: TI SN74*, Murata GRM*, STM32*, Analog Devices AD*, Micro
 ### Command Bar Examples
 
 ```
-analyze GRM188R71H104KA93D
+analyze 6ED1055-1CB00-0BA2
+export
+pcn
+datasheet
 lookup SN74HC04N
 ghost
-similarity
-compliance
 ```
 
 ## UI Modules

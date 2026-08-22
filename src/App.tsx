@@ -9,15 +9,18 @@ import { ExtractionStages } from './components/ExtractionStages';
 import { DistributorPing } from './components/DistributorPing';
 import { CapacitorVisual } from './components/CapacitorVisual';
 import { PartIdHover } from './components/PartIdHover';
+import { IntelligenceDossier } from './components/IntelligenceDossier';
 import { parseMpn } from './services/patternEngine';
 import { runExtractionStages, resolveDistributors } from './services/partLookup';
 import { getAutocompleteSuggestions } from './services/levenshtein';
+import { formatIntelligenceBrief, exportIntelligenceJson } from './services/enrichment';
 import { inventoryHistory } from './data/mockParts';
 import type { PartData, ViewMode, ExtractionStage, ChatMessage } from './types';
 import './App.css';
 
 const SAMPLE_IDS = [
   { mpn: 'SN74HC04N', label: 'TI Logic' },
+  { mpn: '6ED1055-1CB00-0BA2', label: 'Infineon' },
   { mpn: 'GRM188R71H104KA93D', label: 'Murata MLCC' },
   { mpn: 'LM358N', label: 'Conflict' },
   { mpn: 'NE555P', label: 'EOL' },
@@ -33,7 +36,7 @@ function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [distributors, setDistributors] = useState(part?.distributors ?? []);
   const [showCapacitor, setShowCapacitor] = useState(false);
-  const [cadToast, setCadToast] = useState(false);
+  const [cadToast, setCadToast] = useState<string | null>(null);
 
   const segments = useMemo(() => parseMpn(input), [input]);
   const status = part?.status ?? (input ? guessStatus(input) : 'active');
@@ -62,6 +65,11 @@ function App() {
     ]);
   }, []);
 
+  const toast = (text: string) => {
+    setCadToast(text);
+    window.setTimeout(() => setCadToast(null), 2800);
+  };
+
   const analyze = useCallback(async (mpn: string) => {
     const trimmed = mpn.trim();
     if (!trimmed) return;
@@ -82,7 +90,7 @@ function App() {
       setShowCapacitor(true);
     }
 
-    addMessage('system', formatAnalysisMessage(result));
+    addMessage('system', formatIntelligenceBrief(result));
   }, [addMessage]);
 
   const handleSubmit = useCallback(() => {
@@ -94,63 +102,88 @@ function App() {
     const lower = text.toLowerCase();
 
     if (lower.startsWith('analyze ') || lower.startsWith('lookup ')) {
-      const mpn = text.split(/\s+/).slice(1).join(' ');
-      analyze(mpn);
+      analyze(text.split(/\s+/).slice(1).join(' '));
       return;
     }
 
     if (lower.includes('ghost') || lower.includes('ocr')) {
       setView('ghost');
-      addMessage('system', 'Switching to Ghost Overlay (OCR Mode)…');
+      addMessage('system', 'Ghost Overlay — OCR mode.');
       return;
     }
 
     if (lower.includes('similar') || lower.includes('matrix')) {
       setView('similarity');
-      addMessage('system', 'Opening Similarity Matrix…');
+      addMessage('system', 'Similarity Matrix — Levenshtein proximity.');
       return;
     }
 
     if (lower.includes('compliance') || lower.includes('rohs')) {
       setView('compliance');
-      addMessage('system', 'Opening Compliance Pulse…');
+      addMessage('system', 'Compliance Pulse.');
       return;
     }
 
-    if (lower.includes('alternative') && part?.alternatives) {
-      addMessage('system', `Alternatives: ${part.alternatives.join('; ')}`);
+    if ((lower.includes('export') || lower.includes('json')) && part) {
+      void navigator.clipboard.writeText(exportIntelligenceJson(part));
+      addMessage('system', `Exported ${part.mpn} intelligence pack (${part.mpn}).`);
+      toast('Intelligence JSON copied');
       return;
     }
 
-    const mpnMatch = text.match(/[A-Z]{2,}\d?[A-Z0-9]+/i);
+    if (lower.includes('pcn') && part) {
+      const latest = part.pcnHistory?.[0];
+      addMessage('system', latest
+        ? `${latest.id} (${latest.date}): ${latest.summary}`
+        : 'No PCN on file for this MPN.');
+      return;
+    }
+
+    if (lower.includes('datasheet') && part) {
+      addMessage('system', part.datasheet
+        ? `${part.datasheet.title} rev ${part.datasheet.revision} · ${part.datasheet.pages} pages`
+        : 'Datasheet metadata not yet resolved.');
+      return;
+    }
+
+    if (lower.includes('alternative') && part) {
+      const alts = part.secondSources?.map((s) => `${s.mpn} (${s.fit})`) ?? part.alternatives;
+      addMessage('system', alts?.length ? `Alternates: ${alts.join('; ')}` : 'No qualified alternates.');
+      return;
+    }
+
+    const mpnMatch = text.match(/[A-Z0-9]{2,}[A-Z0-9-]+/i);
     if (mpnMatch) {
       analyze(mpnMatch[0]);
       return;
     }
 
-    addMessage('system', 'Unknown command. Try: analyze <MPN>, ghost, similarity, compliance');
+    addMessage('system', 'Commands: analyze <MPN> · export · pcn · datasheet · ghost · similarity · compliance');
   }, [addMessage, analyze, part]);
 
   const handleFileDrop = useCallback((file: File) => {
-    addMessage('system', `Received file: ${file.name} — running OCR extraction…`);
+    addMessage('system', `Ingesting ${file.name} — OCR extraction…`);
     setTimeout(() => {
-      const detected = file.name.toLowerCase().includes('murata')
-        ? 'GRM188R71H104KA93D'
-        : 'SN74HC04N';
-      addMessage('system', `OCR detected: ${detected}`);
+      const name = file.name.toLowerCase();
+      const detected = name.includes('6ed') || name.includes('infineon')
+        ? '6ED1055-1CB00-0BA2'
+        : name.includes('murata')
+          ? 'GRM188R71H104KA93D'
+          : 'SN74HC04N';
+      addMessage('system', `OCR lock: ${detected}`);
       analyze(detected);
-    }, 1500);
+    }, 1200);
   }, [addMessage, analyze]);
 
   const handleCadDownload = () => {
-    setCadToast(true);
-    addMessage('system', 'CAD model download initiated (mock). STEP file would be delivered.');
-    setTimeout(() => setCadToast(false), 3000);
+    toast('CAD bundle staged (STEP + footprint mock)');
+    addMessage('system', 'CAD: STEP / footprint / symbol bundle queued (mock).');
   };
 
   return (
-    <div className="aegis-app">
+    <div className={`aegis-app status-${status}`}>
       <div className="grid-bg" />
+      <div className="vignette" />
       <header className="aegis-header">
         <div className="header-brand">
           <div className="brand-icon" />
@@ -194,57 +227,75 @@ function App() {
       <ExtractionStages stage={stage} />
 
       <main className="aegis-main">
-        {view === 'orbital' && (
-          <div className="orbital-view">
-            <div className="orbital-scene">
-              <DataShards part={part} visible={shardsVisible} />
-              <div className="orbital-iris-zone">
-                <Iris
-                  value={input}
-                  segments={segments}
-                  status={status}
-                  spinning={spinning}
-                  onChange={setInput}
-                  onSubmit={handleSubmit}
-                  onFileDrop={handleFileDrop}
-                />
+        <div className={`view-layer ${view === 'orbital' ? 'is-active' : ''}`}>
+          {view === 'orbital' && (
+            <div className="orbital-view">
+              <div className="orbital-scene">
+                <DataShards part={part} visible={shardsVisible} />
+                <div className="orbital-iris-zone">
+                  <Iris
+                    value={input}
+                    segments={segments}
+                    status={status}
+                    spinning={spinning}
+                    onChange={setInput}
+                    onSubmit={handleSubmit}
+                    onFileDrop={handleFileDrop}
+                  />
+                  <CapacitorVisual
+                    visible={showCapacitor}
+                    specs={part?.specs}
+                    onDownloadCad={handleCadDownload}
+                  />
+                </div>
               </div>
-              <CapacitorVisual
-                visible={showCapacitor}
-                specs={part?.specs}
-                onDownloadCad={handleCadDownload}
-              />
+
+              {suggestions.length > 0 && input && !part && (
+                <div className="autocomplete-panel">
+                  <span className="ac-label">Inventory History</span>
+                  {suggestions.map((s) => (
+                    <button key={s} className="ac-item" onClick={() => { setInput(s); analyze(s); }}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {part && shardsVisible && (
+                <div className="orbital-bottom">
+                  <IntelligenceDossier
+                    part={{ ...part, distributors }}
+                    distributors={distributors}
+                    onCopy={toast}
+                  />
+                  <DistributorPing distributors={distributors} />
+                </div>
+              )}
             </div>
+          )}
+        </div>
 
-            {suggestions.length > 0 && input && !part && (
-              <div className="autocomplete-panel">
-                <span className="ac-label">Inventory History</span>
-                {suggestions.map((s) => (
-                  <button key={s} className="ac-item" onClick={() => { setInput(s); analyze(s); }}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {part && (
-              <div className="orbital-bottom">
-                <DistributorPing distributors={distributors} />
-              </div>
-            )}
+        {view === 'ghost' && (
+          <div className="view-layer is-active">
+            <GhostOverlay onSelectPart={analyze} />
           </div>
         )}
-
-        {view === 'ghost' && <GhostOverlay onSelectPart={analyze} />}
         {view === 'similarity' && (
-          <SimilarityMatrix targetMpn={input || part?.mpn || ''} onSelect={analyze} />
+          <div className="view-layer is-active">
+            <SimilarityMatrix targetMpn={input || part?.mpn || ''} onSelect={analyze} />
+          </div>
         )}
-        {view === 'compliance' && <CompliancePulse part={part} />}
+        {view === 'compliance' && (
+          <div className="view-layer is-active">
+            <CompliancePulse part={part} />
+          </div>
+        )}
       </main>
 
       <footer className="aegis-footer">
         <div className="footer-hints">
-          Hover: <PartIdHover mpn="SN74HC04N" /> · <PartIdHover mpn="6ED1055-1CB00-0BA2" />
+          HUD: <PartIdHover mpn="SN74HC04N" /> · <PartIdHover mpn="6ED1055-1CB00-0BA2" />
+          {part && <span className="footer-cov"> · {part.mpn} · {part.riskLabel} risk</span>}
         </div>
       </footer>
 
@@ -254,9 +305,7 @@ function App() {
         suggestions={inventoryMpns}
       />
 
-      {cadToast && (
-        <div className="cad-toast">CAD download started — check downloads folder (mock)</div>
-      )}
+      {cadToast && <div className="cad-toast">{cadToast}</div>}
     </div>
   );
 }
@@ -266,17 +315,6 @@ function guessStatus(mpn: string): 'active' | 'conflict' | 'eol' {
   if (upper === 'NE555P' || upper.includes('EOL')) return 'eol';
   if (upper === 'LM358N') return 'conflict';
   return 'active';
-}
-
-function formatAnalysisMessage(part: PartData): string {
-  let msg = `${part.mpn}: ${part.manufacturer} — ${part.description}. Package: ${part.package}. Lifecycle: ${part.lifecycle}. Lead time: ${part.leadTime}.`;
-  if (part.alternatives?.length) {
-    msg += ` AVX/Kemet alternative available: ${part.alternatives[0]}.`;
-  }
-  if (part.conflictNote) {
-    msg += ` ⚠ ${part.conflictNote}`;
-  }
-  return msg;
 }
 
 export default App;

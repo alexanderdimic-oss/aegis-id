@@ -34,7 +34,7 @@ export function CommandBar({ messages, onCommand, suggestions }: CommandBarProps
       <div className="cb-messages" ref={listRef}>
         {messages.length === 0 && (
           <div className="cb-hint">
-            Try: <code>analyze GRM188R71H104KA93D</code> or <code>lookup SN74HC04N</code>
+            Try: <code>analyze 6ED1055-1CB00-0BA2</code> · <code>export</code> · <code>pcn</code>
           </div>
         )}
         {messages.map((msg) => (

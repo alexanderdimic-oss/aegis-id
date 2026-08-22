@@ -1,11 +1,12 @@
 :root {
   --bg-primary: #020810;
   --bg-secondary: #0a1628;
-  --text-primary: #e0f0ff;
-  --text-muted: #6a8aaa;
+  --text-primary: #e6f4ff;
+  --text-muted: #6d90ad;
   --accent-cyan: #00e5ff;
   --color-conflict: #ffab00;
   --color-eol: #ff3d57;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --seg-mfr: #00e5ff;
   --seg-family: #40c4ff;

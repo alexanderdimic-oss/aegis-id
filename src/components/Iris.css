@@ -1,11 +1,11 @@
 .iris-container {
   position: relative;
-  width: 340px;
-  height: 340px;
+  width: 286px;
+  height: 286px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: filter 0.5s;
+  transition: filter 0.55s var(--ease-out, ease);
 }
 
 .iris-container.status-conflict { filter: hue-rotate(-30deg); }
@@ -159,5 +159,5 @@
 }
 
 @media (max-width: 1280px) {
-  .iris-container { width: 320px; height: 320px; }
+  .iris-container { width: 250px; height: 250px; }
 }

@@ -1,11 +1,11 @@
 .command-bar {
   display: flex;
   flex-direction: column;
-  height: 160px;
+  height: 128px;
   flex-shrink: 0;
   border-top: 1px solid rgba(0, 229, 255, 0.15);
-  background: rgba(0, 8, 16, 0.9);
-  backdrop-filter: blur(10px);
+  background: rgba(0, 8, 16, 0.92);
+  backdrop-filter: blur(14px);
 }
 
 .cb-messages {
@@ -18,7 +18,7 @@
 }
 
 .cb-hint {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--text-muted);
   font-style: italic;
 }

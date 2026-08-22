@@ -6,40 +6,39 @@ interface DataShardsProps {
   visible: boolean;
 }
 
-const leftShards = [
-  { key: 'manufacturer', label: 'Manufacturer', icon: '🏭' },
-  { key: 'package', label: 'Package', icon: '📦' },
-  { key: 'leadTime', label: 'Lead Time', icon: '⏱' },
-] as const;
-
-const rightShards = [
-  { key: 'family', label: 'Family', icon: '⚡' },
-  { key: 'lifecycle', label: 'Lifecycle', icon: '🔄' },
-  { key: 'description', label: 'Description', icon: '📋' },
-] as const;
+interface ShardDef {
+  label: string;
+  value: string;
+  hint?: string;
+}
 
 function ShardCard({
   label,
-  icon,
   value,
+  hint,
   statusClass,
   delay,
+  side,
 }: {
   label: string;
-  icon: string;
   value: string;
+  hint?: string;
   statusClass: string;
   delay: number;
+  side: 'left' | 'right';
 }) {
   return (
-    <div
-      className={`data-shard ${statusClass}`}
+    <article
+      className={`data-shard ${statusClass} shard-${side}`}
       style={{ '--delay': `${delay}s` } as React.CSSProperties}
     >
-      <div className="shard-icon">{icon}</div>
-      <div className="shard-label">{label}</div>
-      <div className="shard-value">{value}</div>
-    </div>
+      <div className="shard-rail" />
+      <div className="shard-copy">
+        <div className="shard-label">{label}</div>
+        <div className="shard-value">{value}</div>
+        {hint && <div className="shard-hint">{hint}</div>}
+      </div>
+    </article>
   );
 }
 
@@ -47,46 +46,48 @@ export function DataShards({ part, visible }: DataShardsProps) {
   if (!part || !visible) return null;
 
   const statusClass = `shard-status-${part.status}`;
-  const specEntries = part.specs ? Object.entries(part.specs) : [];
+  const specEntries = part.specEntries?.length
+    ? part.specEntries
+    : Object.entries(part.specs ?? {}).map(([key, value]) => ({ key, value, group: 'electrical' as const }));
+
+  const left: ShardDef[] = [
+    { label: 'Manufacturer', value: part.manufacturer, hint: part.originBrand && part.originBrand !== part.manufacturer ? part.originBrand : part.countryOfOrigin },
+    { label: 'Package', value: part.package, hint: [part.pinCount ? `${part.pinCount} pins` : null, part.mountType].filter(Boolean).join(' · ') },
+    { label: 'Lead / MOQ', value: part.leadTime, hint: part.moq ? `MOQ ${part.moq}` : part.factoryLeadWeeks ? `Fab ${part.factoryLeadWeeks}w` : undefined },
+  ];
+
+  const right: ShardDef[] = [
+    { label: 'Family', value: part.family, hint: part.category ?? part.series },
+    { label: 'Lifecycle', value: part.lifecycle, hint: part.introYear ? `Intro ${part.introYear}` : undefined },
+    { label: 'Class', value: part.category ?? part.componentType ?? 'Component', hint: part.operatingTemp },
+  ];
 
   return (
     <div className="data-shards-layout" aria-label="Part intelligence shards">
       <div className="shards-column shards-left">
-        {leftShards.map((cfg, i) => (
-          <ShardCard
-            key={cfg.key}
-            label={cfg.label}
-            icon={cfg.icon}
-            value={part[cfg.key as keyof PartData] as string}
-            statusClass={statusClass}
-            delay={i * 0.08}
-          />
+        {left.map((s, i) => (
+          <ShardCard key={s.label} {...s} statusClass={statusClass} delay={i * 0.07} side="left" />
         ))}
       </div>
 
       <div className="shards-column shards-right">
-        {rightShards.map((cfg, i) => (
-          <ShardCard
-            key={cfg.key}
-            label={cfg.label}
-            icon={cfg.icon}
-            value={part[cfg.key as keyof PartData] as string}
-            statusClass={statusClass}
-            delay={(i + leftShards.length) * 0.08}
-          />
+        {right.map((s, i) => (
+          <ShardCard key={s.label} {...s} statusClass={statusClass} delay={(i + 0.5) * 0.07} side="right" />
         ))}
       </div>
 
       {specEntries.length > 0 && (
         <div className="shards-spec-strip">
-          {specEntries.map(([k, v], i) => (
+          {specEntries.slice(0, 6).map((entry, i) => (
             <div
-              key={k}
+              key={`${entry.key}-${i}`}
               className={`data-shard shard-spec ${statusClass}`}
-              style={{ '--delay': `${(i + 6) * 0.08}s` } as React.CSSProperties}
+              style={{ '--delay': `${0.28 + i * 0.05}s` } as React.CSSProperties}
             >
-              <div className="shard-label">{k}</div>
-              <div className="shard-value">{v}</div>
+              <div className="shard-label">{entry.key}</div>
+              <div className="shard-value">
+                {entry.value}{'unit' in entry && entry.unit ? <span className="shard-unit"> {entry.unit}</span> : null}
+              </div>
             </div>
           ))}
         </div>

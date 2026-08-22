@@ -55,6 +55,12 @@
 .pih-lifecycle.pih-eol { color: var(--color-eol); }
 .pih-lifecycle.pih-conflict { color: var(--color-conflict); }
 
+.pih-extra {
+  margin-top: 0.25rem;
+  font-size: 0.52rem;
+  color: var(--accent-cyan);
+}
+
 @keyframes popIn {
   from { opacity: 0; transform: translateX(-50%) translateY(4px); }
   to { opacity: 1; transform: translateX(-50%) translateY(0); }

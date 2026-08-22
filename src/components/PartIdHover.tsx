@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { mockParts } from '../data/mockParts';
+import { lookupPart } from '../services/partLookup';
 import './PartIdHover.css';
 
 interface PartIdHoverProps {
@@ -8,7 +8,7 @@ interface PartIdHoverProps {
 
 export function PartIdHover({ mpn }: PartIdHoverProps) {
   const [hovered, setHovered] = useState(false);
-  const part = mockParts[mpn];
+  const part = lookupPart(mpn);
 
   return (
     <span
@@ -17,7 +17,7 @@ export function PartIdHover({ mpn }: PartIdHoverProps) {
       onMouseLeave={() => setHovered(false)}
     >
       <span className="pih-text">{mpn}</span>
-      {hovered && part && (
+      {hovered && (
         <div className="pih-popup">
           <div className="pih-mfr">{part.manufacturer}</div>
           <div className="pih-desc">{part.description}</div>
@@ -25,6 +25,9 @@ export function PartIdHover({ mpn }: PartIdHoverProps) {
             <span>{part.package}</span>
             <span className={`pih-lifecycle pih-${part.status}`}>{part.lifecycle}</span>
           </div>
+          {part.leadTime && (
+            <div className="pih-extra">{part.leadTime} · risk {part.riskLabel}</div>
+          )}
         </div>
       )}
     </span>
