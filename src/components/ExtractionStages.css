@@ -1,0 +1,73 @@
+.extraction-stages {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.5rem 1rem;
+}
+
+.es-stage-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.es-connector {
+  width: 40px;
+  height: 2px;
+  background: rgba(0, 229, 255, 0.1);
+  transition: background 0.4s;
+}
+
+.es-connector.active {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+}
+
+.es-stage {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 20px;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  transition: all 0.3s;
+  position: relative;
+}
+
+.es-stage.active {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgba(0, 229, 255, 0.08);
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
+}
+
+.es-stage.complete {
+  border-color: rgba(0, 230, 118, 0.4);
+  color: #00e676;
+}
+
+.es-stage.pending {
+  opacity: 0.4;
+}
+
+.es-icon { font-size: 0.8rem; }
+
+.es-label {
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.es-spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid rgba(0, 229, 255, 0.2);
+  border-top-color: var(--accent-cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

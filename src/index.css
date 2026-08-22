@@ -1,0 +1,68 @@
+:root {
+  --bg-primary: #020810;
+  --bg-secondary: #0a1628;
+  --text-primary: #e0f0ff;
+  --text-muted: #6a8aaa;
+  --accent-cyan: #00e5ff;
+  --color-conflict: #ffab00;
+  --color-eol: #ff3d57;
+
+  --seg-mfr: #00e5ff;
+  --seg-family: #40c4ff;
+  --seg-function: #80d8ff;
+  --seg-package: #b388ff;
+  --seg-value: #69f0ae;
+  --seg-size: #ffd740;
+  --seg-tolerance: #ffab40;
+  --seg-unknown: #78909c;
+
+  --font-display: 'Orbitron', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-mono);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(0, 229, 255, 0.3);
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.2);
+  border-radius: 2px;
+}
+
+button {
+  font-family: inherit;
+}
+
+code {
+  font-family: var(--font-mono);
+}

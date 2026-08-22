@@ -1,0 +1,131 @@
+.distributor-ping {
+  padding: 0.75rem 1rem;
+  animation: fadeIn 0.4s ease;
+}
+
+.dp-title {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.dp-grid {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.dp-card {
+  flex: 1;
+  padding: 0.6rem;
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 6px;
+  background: rgba(0, 20, 40, 0.5);
+  transition: all 0.3s;
+  min-width: 0;
+}
+
+.dp-card.resolved {
+  border-color: rgba(0, 229, 255, 0.3);
+  animation: cardResolve 0.4s ease;
+}
+
+.dp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.dp-name {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--accent-cyan);
+}
+
+.dp-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.dp-status-dot.pending {
+  background: var(--color-conflict);
+  animation: pulse 1s ease infinite;
+}
+
+.dp-status-dot.resolved {
+  background: #00e676;
+}
+
+.dp-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.dp-pulse-bar {
+  height: 3px;
+  background: rgba(0, 229, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.dp-pulse-bar::after {
+  content: '';
+  position: absolute;
+  left: -50%;
+  width: 50%;
+  height: 100%;
+  background: var(--accent-cyan);
+  animation: loadingBar 1.2s ease infinite;
+}
+
+.dp-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-bottom: 0.15rem;
+}
+
+.dp-row strong {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.dp-pcn {
+  margin-top: 0.3rem;
+  padding: 0.25rem;
+  background: rgba(255, 171, 0, 0.08);
+  border: 1px solid rgba(255, 171, 0, 0.2);
+  border-radius: 3px;
+  font-size: 0.5rem;
+  color: var(--color-conflict);
+  line-height: 1.3;
+}
+
+@keyframes cardResolve {
+  from { opacity: 0.5; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes loadingBar {
+  0% { left: -50%; }
+  100% { left: 100%; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
