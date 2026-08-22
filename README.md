@@ -43,6 +43,7 @@ Seeded pattern library: TI SN74*, Murata GRM*, STM32*, Analog Devices AD*, Micro
 | `LM358N` | **Amber conflict** — dual manufacturer branding warning |
 | `NE555P` | **Red EOL** — NRND lifecycle, constrained supply |
 | `STM32F103C8T6` | STM32 MCU with heuristic segment parsing |
+| `6ED1055-1CB00-0BA2` | Infineon EiceDRIVER 3-phase gate driver, PG-DSO-36 |
 
 ### Command Bar Examples
 

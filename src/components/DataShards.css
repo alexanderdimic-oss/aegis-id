@@ -1,29 +1,59 @@
-.data-shards-scene {
-  position: absolute;
-  inset: 0;
-  perspective: 1200px;
+.data-shards-layout {
+  display: contents;
+}
+
+.shards-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  justify-content: center;
+  align-self: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.shards-left {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  padding-right: 0.5rem;
+}
+
+.shards-right {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+  padding-left: 0.5rem;
+}
+
+.shards-spec-strip {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  padding: 0.5rem 0 0;
+  z-index: 2;
   pointer-events: none;
 }
 
 .data-shard {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z));
-  padding: 0.75rem 1rem;
-  min-width: 140px;
-  background: rgba(0, 20, 40, 0.75);
+  padding: 0.6rem 0.85rem;
+  min-width: 130px;
+  max-width: 200px;
+  background: rgba(0, 20, 40, 0.82);
   border: 1px solid rgba(0, 229, 255, 0.3);
   border-radius: 8px;
   backdrop-filter: blur(12px);
-  animation: shardExplode 0.6s ease var(--delay) both;
+  animation: shardFadeIn 0.5s ease var(--delay) both;
   pointer-events: auto;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 
 .data-shard:hover {
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.18);
 }
 
 .shard-status-conflict {
@@ -31,7 +61,7 @@
 }
 .shard-status-conflict:hover {
   border-color: var(--color-conflict);
-  box-shadow: 0 0 20px rgba(255, 171, 0, 0.2);
+  box-shadow: 0 0 16px rgba(255, 171, 0, 0.18);
 }
 
 .shard-status-eol {
@@ -39,48 +69,73 @@
 }
 .shard-status-eol:hover {
   border-color: var(--color-eol);
-  box-shadow: 0 0 20px rgba(255, 61, 87, 0.2);
+  box-shadow: 0 0 16px rgba(255, 61, 87, 0.18);
 }
 
-.shard-icon { font-size: 1rem; margin-bottom: 0.2rem; }
+.shard-icon { font-size: 0.9rem; margin-bottom: 0.15rem; }
+
 .shard-label {
-  font-size: 0.6rem;
+  font-size: 0.55rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-muted);
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.1rem;
 }
+
 .shard-value {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   color: var(--text-primary);
   word-break: break-word;
+  line-height: 1.35;
 }
 
-.shard-spec { min-width: 120px; opacity: 0.85; }
+.shard-spec {
+  min-width: 110px;
+  max-width: 180px;
+  flex: 0 1 auto;
+  opacity: 0.9;
+}
 
 .shard-conflict-banner {
-  position: absolute;
-  bottom: 15%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.5rem 1.5rem;
-  background: rgba(255, 171, 0, 0.15);
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: center;
+  padding: 0.45rem 1.25rem;
+  background: rgba(255, 171, 0, 0.12);
   border: 1px solid var(--color-conflict);
   border-radius: 6px;
   color: var(--color-conflict);
-  font-size: 0.75rem;
-  animation: shardExplode 0.6s ease 0.5s both;
+  font-size: 0.7rem;
+  animation: shardFadeIn 0.5s ease 0.4s both;
   pointer-events: auto;
+  margin-top: 0.25rem;
 }
 
-@keyframes shardExplode {
+@keyframes shardFadeIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.3);
+    transform: translateY(10px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z)) scale(1);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 1100px) {
+  .shards-left,
+  .shards-right {
+    max-width: 150px;
+  }
+
+  .data-shard {
+    min-width: 110px;
+    max-width: 150px;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .shard-value {
+    font-size: 0.65rem;
   }
 }

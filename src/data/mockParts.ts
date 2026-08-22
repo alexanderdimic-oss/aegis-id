@@ -93,6 +93,26 @@ export const mockParts: Record<string, PartData> = {
     specs: { 'Offset Voltage': '65 µV max', GBW: '10 MHz', 'Supply': '2.7V – 5.5V' },
     distributors: [],
   },
+  '6ED1055-1CB00-0BA2': {
+    mpn: '6ED1055-1CB00-0BA2',
+    manufacturer: 'Infineon',
+    description: 'EiceDRIVER Compact 3-phase gate driver for IGBT/SiC/MOSFET',
+    family: '6ED1055 — EiceDRIVER Compact',
+    package: 'PG-DSO-36',
+    lifecycle: 'Active',
+    status: 'active',
+    compliance: { rohs: 99, reach: 98, reliability: 96 },
+    leadTime: '8 weeks',
+    cadAvailable: true,
+    componentType: 'ic',
+    specs: {
+      Type: '3-phase gate driver',
+      'Bus Voltage': 'up to 95 V',
+      'Output Current': '0.5 A typ (source/sink)',
+      Application: 'Motor drive / industrial inverter',
+    },
+    distributors: [],
+  },
 };
 
 export const inventoryHistory: InventorySuggestion[] = [
@@ -104,6 +124,7 @@ export const inventoryHistory: InventorySuggestion[] = [
   { mpn: 'CRCW06031K00FKEA', manufacturer: 'Vishay', lastUsed: '2025-12-10', qty: 10000 },
   { mpn: 'TPS62130RGTR', manufacturer: 'Texas Instruments', lastUsed: '2025-11-22', qty: 600 },
   { mpn: 'NE555P', manufacturer: 'Texas Instruments', lastUsed: '2024-03-08', qty: 150 },
+  { mpn: '6ED1055-1CB00-0BA2', manufacturer: 'Infineon', lastUsed: '2025-12-18', qty: 420 },
 ];
 
 export const allKnownMpns: string[] = [
@@ -123,4 +144,8 @@ export const allKnownMpns: string[] = [
   'TPS62130RGTR',
   'MAX232CPE',
   'LTC1050CN8',
+  '6ED1055-1CB00-0BA2',
+  '6ED1055-1CC00-0BA2',
+  '6ED1020-1CA00-0BA2',
+  '6ED1120-1DA00-0BA2',
 ];
