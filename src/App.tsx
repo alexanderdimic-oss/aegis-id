@@ -197,16 +197,18 @@ function App() {
         {view === 'orbital' && (
           <div className="orbital-view">
             <div className="orbital-scene">
-              <Iris
-                value={input}
-                segments={segments}
-                status={status}
-                spinning={spinning}
-                onChange={setInput}
-                onSubmit={handleSubmit}
-                onFileDrop={handleFileDrop}
-              />
               <DataShards part={part} visible={shardsVisible} />
+              <div className="orbital-iris-zone">
+                <Iris
+                  value={input}
+                  segments={segments}
+                  status={status}
+                  spinning={spinning}
+                  onChange={setInput}
+                  onSubmit={handleSubmit}
+                  onFileDrop={handleFileDrop}
+                />
+              </div>
               <CapacitorVisual
                 visible={showCapacitor}
                 specs={part?.specs}
@@ -226,7 +228,9 @@ function App() {
             )}
 
             {part && (
-              <DistributorPing distributors={distributors} />
+              <div className="orbital-bottom">
+                <DistributorPing distributors={distributors} />
+              </div>
             )}
           </div>
         )}
@@ -240,7 +244,7 @@ function App() {
 
       <footer className="aegis-footer">
         <div className="footer-hints">
-          Hover demo: <PartIdHover mpn="SN74HC04N" /> · <PartIdHover mpn="GRM188R71H104KA93D" />
+          Hover: <PartIdHover mpn="SN74HC04N" /> · <PartIdHover mpn="6ED1055-1CB00-0BA2" />
         </div>
       </footer>
 

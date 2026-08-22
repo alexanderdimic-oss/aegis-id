@@ -1,5 +1,6 @@
 import type { PartData, DistributorResult, ExtractionStage } from '../types';
 import { mockParts } from '../data/mockParts';
+import { infineon6EDRegex } from '../data/patternLibrary';
 
 const distributorTemplates: Omit<DistributorResult, 'status'>[] = [
   { name: 'Mouser', stock: 12400, price: '$0.42', leadTime: '4 days' },
@@ -24,10 +25,59 @@ export function lookupPart(mpn: string): PartData {
 
   const base = key
     ? { ...mockParts[key] }
-    : generateGenericPart(mpn);
+    : inferInfineon6ED(mpn) ?? generateGenericPart(mpn);
 
   base.distributors = generateDistributors(base.mpn, parseInt(base.leadTime) || 4);
   return base;
+}
+
+function inferInfineon6ED(mpn: string): PartData | null {
+  const match = mpn.trim().toUpperCase().match(infineon6EDRegex);
+  if (!match) return null;
+
+  const [, , seriesCode, packageCode] = match;
+  const series = seriesCode ?? '';
+  const is3Phase = series.startsWith('105') || series.startsWith('104');
+  const packageLabel = packageCode
+    ? (packageCode.startsWith('1CB') || packageCode.startsWith('1CC')
+      ? 'PG-DSO-36'
+      : packageCode.startsWith('1CA')
+        ? 'PG-DSO-20'
+        : packageCode.startsWith('1D')
+          ? 'PG-VQFN-32'
+          : `Config ${packageCode}`)
+    : 'See datasheet';
+
+  const fullMpn = mpn.trim().toUpperCase();
+
+  return {
+    mpn: fullMpn,
+    manufacturer: 'Infineon',
+    description: is3Phase
+      ? 'EiceDRIVER Compact 3-phase gate driver for IGBT/SiC/MOSFET'
+      : 'EiceDRIVER isolated gate driver IC',
+    family: `6ED${series} — EiceDRIVER${is3Phase ? ' Compact' : ''}`,
+    package: packageLabel,
+    lifecycle: 'Active',
+    status: 'active',
+    compliance: { rohs: 99, reach: 98, reliability: 95 },
+    leadTime: '8 weeks',
+    cadAvailable: true,
+    componentType: 'ic',
+    specs: is3Phase
+      ? {
+          Type: '3-phase gate driver',
+          'Bus Voltage': 'up to 95 V',
+          'Output Current': '0.5 A typ',
+          Application: 'Motor drive / industrial inverter',
+        }
+      : {
+          Type: 'Isolated gate driver',
+          Isolation: 'Functional isolation',
+          Application: 'Industrial / automotive drive',
+        },
+    distributors: [],
+  };
 }
 
 function generateGenericPart(mpn: string): PartData {

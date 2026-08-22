@@ -39,6 +39,35 @@ const tiPackageMap: Record<string, string> = {
   RGY: 'VQFN',
 };
 
+const infineon6EDSeriesMap: Record<string, string> = {
+  '1020': '6ED1020 — Single-channel isolated gate driver',
+  '1021': '6ED1021 — Single-channel isolated gate driver',
+  '1040': '6ED1040 — Dual-channel gate driver',
+  '1050': '6ED1050 — 3-phase gate driver (EiceDRIVER Compact)',
+  '1055': '6ED1055 — 3-phase gate driver (EiceDRIVER Compact)',
+  '1120': '6ED1120 — Single-channel isolated gate driver',
+  '1220': '6ED1220 — Single-channel isolated gate driver',
+  '1320': '6ED1320 — Single-channel isolated gate driver',
+};
+
+const infineon6EDPackageMap: Record<string, string> = {
+  '1CB00': 'PG-DSO-36 (DSO-36)',
+  '1CC00': 'PG-DSO-36 (DSO-36)',
+  '1CA00': 'PG-DSO-20 (DSO-20)',
+  '1DA00': 'PG-VQFN-32',
+  '1DB00': 'PG-VQFN-32',
+};
+
+function decode6EDSeries(code: string): string {
+  return infineon6EDSeriesMap[code] ?? `6ED${code} — EiceDRIVER gate driver`;
+}
+
+function decode6EDPackage(code: string): string {
+  return infineon6EDPackageMap[code.toUpperCase()] ?? `Package config ${code}`;
+}
+
+export const infineon6EDRegex = /^(6ED)(\d{4})(?:-(\d[A-Z]{2}\d{2}))?(?:-([0-9A-Z]{4}))?$/i;
+
 export const patternRules: PatternRule[] = [
   {
     manufacturer: 'Texas Instruments',
@@ -112,6 +141,26 @@ export const patternRules: PatternRule[] = [
       { group: 3, meaning: 'Resistance / Tolerance Code', category: 'value' },
     ],
   },
+  {
+    manufacturer: 'Infineon',
+    prefix: '6ED',
+    regex: /^(6ED)(\d{4})-(\d[A-Z]{2}\d{2})-([0-9A-Z]{4})$/i,
+    segments: [
+      { group: 1, meaning: 'Infineon EiceDRIVER (Siemens heritage)', category: 'manufacturer' },
+      { group: 2, meaning: (m) => decode6EDSeries(m), category: 'family' },
+      { group: 3, meaning: (m) => decode6EDPackage(m), category: 'package' },
+      { group: 4, meaning: (m) => `Variant / Revision ${m}`, category: 'function' },
+    ],
+  },
+  {
+    manufacturer: 'Infineon',
+    prefix: '6ED1',
+    regex: /^(6ED)(\d{4})$/i,
+    segments: [
+      { group: 1, meaning: 'Infineon EiceDRIVER (Siemens heritage)', category: 'manufacturer' },
+      { group: 2, meaning: (m) => decode6EDSeries(m), category: 'family' },
+    ],
+  },
 ];
 
 function decodeMurataCapacitance(code: string): string {
@@ -141,4 +190,9 @@ export const manufacturerPrefixes: Record<string, string> = {
   CD: 'Texas Instruments',
   XC: 'Xilinx',
   EP: 'Intel/Altera',
+  '6ED': 'Infineon',
+  '6ED1': 'Infineon',
+  IR: 'Infineon',
+  BTS: 'Infineon',
+  TLE: 'Infineon',
 };
